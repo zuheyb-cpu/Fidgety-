@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fidget Spinner</title>
-<meta name="claude:search" content="An idle fidget spinner game. Drag, tap or flick a very large spinner on a stitched leather desk with brushed metal panels and glossy keys to earn money for every rotation and every flick, then spend it in the shop on new spinners that pay more. Shows a huge live RPM number behind the spinner. Progress is saved in the browser. Includes a slide-to-flick control and a duel mode on the left where you block attacks with the arrow keys for 4x money.">
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
@@ -49,7 +48,6 @@ body::before{content:"";position:absolute;inset:.7rem;border:2px dashed rgba(236
 #stage svg.hit{animation:hit .25s}
 @media (prefers-reduced-motion:reduce){#stage svg.arrive,#stage svg.hit{animation:none}}
 
-/* Floating cash popups */
 .pop{
   position:absolute;left:50%;top:50%;pointer-events:none;
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.5rem;
@@ -139,7 +137,6 @@ button:focus-visible{outline:3px solid var(--cap);outline-offset:4px}
 .slide input::-webkit-slider-thumb{-webkit-appearance:none;width:48px;height:48px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23222' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/22px no-repeat,radial-gradient(ellipse 34% 21% at 50% 27%,rgba(255,255,255,.9) 0,rgba(255,255,255,.45) 99%,transparent 100%),radial-gradient(circle at 50% 50%,#eceef2 50%,#8b8f97 100%);box-shadow:inset 0 1px 1px #fff,0 3px 6px rgba(0,0,0,.65)}
 .slide input::-moz-range-thumb{width:48px;height:48px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23222' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/22px no-repeat,radial-gradient(ellipse 34% 21% at 50% 27%,rgba(255,255,255,.9) 0,rgba(255,255,255,.45) 99%,transparent 100%),radial-gradient(circle at 50% 50%,#eceef2 50%,#8b8f97 100%);box-shadow:inset 0 1px 1px #fff,0 3px 6px rgba(0,0,0,.65)}
 
-/* Clean portrait & narrow screen layout */
 @media (max-aspect-ratio:3/2){
   #stage{width:min(76vw,440px);margin-top:-4rem}
   .duel{
@@ -147,23 +144,28 @@ button:focus-visible{outline:3px solid var(--cap);outline-offset:4px}
     width:min(90vw,420px);padding:.7rem 1rem;display:grid;grid-template-columns:1fr auto;column-gap:.8rem;align-items:center;
   }
   .duel h2{grid-column:1}
-  .duel p:first-of-type{display:none}.duel p{margin:0;font-size:.92rem}
-#dbtn{grid-column:2;grid-row:1 / span 2;margin:0}
-#dstatus{grid-column:1 / -1;margin-top:.3rem}
-.dpad{grid-column:1 / -1}
-.slide{bottom:1.1rem}
-.bl,.br{bottom:auto;top:4.8rem;font-size:.9rem}
+  .duel p:first-of-type{display:none}
+  .duel p{margin:0;font-size:.92rem}
+  #dbtn{grid-column:2;grid-row:1 / span 2;margin:0}
+  #dstatus{grid-column:1 / -1;margin-top:.3rem}
+  .dpad{grid-column:1 / -1}
+  .slide{bottom:1.1rem}
+  .bl,.br{bottom:auto;top:4.8rem;font-size:.9rem}
 }
+</style>
+</head>
+<body>
+<div id="rpm" class="display" aria-hidden="true">0</div>
 
-
-
-0
-Fidget spinner
+<div id="stage" tabindex="0" role="img" aria-label="Fidget spinner. Drag to spin it, or press the space bar.">
+  <svg viewBox="-110 -110 220 220" aria-hidden="true">
+    <defs>Fidget spinner
 $0
-Flick it or press Space
-Open the shop Sound: On
+or press Space
 Rotations 0
+
 Speed 0 RPM
+
 Best speed 0 RPM
 slide to flick
 Duel (4x Cash)
@@ -194,7 +196,6 @@ if(p&&typeof p.money==="number"&&Array.isArray(p.owned)&&byId[p.eq]){save=p;}}
 function persist(){try{localStorage.setItem("fidget-save-v1",JSON.stringify(save));}catch(){}}
 function fmt(n){return "$"+Math.floor(n).toLocaleString("en-US");}
 function needText(p){return save.money<p?". Earn "+fmt(Math.ceil(p-save.money))+" more":"";}
-/* Web Audio Synthesizer (Bearing clicks, blocks, hits, cash) */
 var audioCtx=null,muted=false;
 document.getElementById("mute").addEventListener("click",function(){
 muted=!muted;
@@ -214,7 +215,6 @@ osc.connect(g);g.connect(audioCtx.destination);
 osc.start();osc.stop(audioCtx.currentTime+dur);
 }catch(_){}
 }
-/* Floating cash popups */
 var stage=document.getElementById("stage");
 function spawnPop(amount){
 if(document.hidden)return;
@@ -266,7 +266,6 @@ var gain=n*(duel.on?4:1);
 save.money+=gain;
 if(showPop)spawnPop(gain);
 }
-/* Undertale-style Duel Arena */
 var duel={on:false,lives:3,time:0,dir:0,att:[],spawn:0,k:1};
 var NS="w3.org",ANG=[-90,0,90,180],SHR=70,HITR=50;
 var duelG=document.getElementById("duelg"),dLives=document.getElementById("dlives"),dTime=document.getElementById("dtime"),dStatus=document.getElementById("dstatus"),dBtn=document.getElementById("dbtn");
@@ -394,7 +393,6 @@ accum+=rad/(2Math.PI);
 while(accum>=1){accum-=1;earn(byId[save.eq].mult,false);}
 }
 document.getElementById("flick").addEventListener("click",function(){flick(1);});
-/* Improved responsive slider: triggers on release from any position > 25% */
 var slide=document.getElementById("slide");
 function slideBack(){var v=Number(slide.value);if(v>0){slide.value=Math.max(0,v-8);requestAnimationFrame(slideBack);}}
 slide.addEventListener("change",function(){
@@ -460,11 +458,10 @@ ghosts[q].setAttribute("transform","scale("+duel.k.toFixed(3)+") rotate("+((angl
 }
 var rpm=Math.min(Math.round(Math.abs(vel)60/(2Math.PI)),Math.round(MAXV60/(2Math.PI)));
 if(rpm>save.best)save.best=rpm;
-/* Mechanical bearing tick sound per blade pass /
 var blades=byId[save.eq].n;
 var sector=Math.floor(Math.abs(angle)/(2Math.PI/blades));
 if(sector!==lastSector&&rpm>10&&rpm<650){
-tone(Math.min(180+rpm*0.5,850),"triangle",0.02,0.025);
+tone(Math.min(180+rpm0.5,850),"triangle",0.02,0.025);
 lastSector=sector;
 }
 rpmEl.textContent=rpm;speedEl.textContent=rpm;
@@ -484,3 +481,4 @@ requestAnimationFrame(tick);
 window.addEventListener("pagehide",persist);
 requestAnimationFrame(tick);
 })();
+
