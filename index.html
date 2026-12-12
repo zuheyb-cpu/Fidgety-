@@ -5,67 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spin Frenzy</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: radial-gradient(circle at 50% 30%, #1e1b4b, #0b0a1f 70%);
-    color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    overflow-x: hidden;
-  }
-  h1 { margin: 16px 0 4px; font-size: 2.2rem; letter-spacing: 2px;
-       background: linear-gradient(90deg,#f472b6,#a78bfa,#60a5fa); -webkit-background-clip: text; color: transparent; }
-  #hud { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
-  .stat { background: #ffffff12; border: 1px solid #ffffff22; border-radius: 12px; padding: 8px 14px; text-align: center; min-width: 92px; }
-  .stat b { display: block; font-size: 1.3rem; }
-  .stat span { font-size: .75rem; opacity: .7; text-transform: uppercase; }
-  #main { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; align-items: flex-start; padding: 10px; }
-  #stage { position: relative; }
-  canvas { touch-action: none; cursor: grab; display: block; max-width: 100%; }
-  canvas:active { cursor: grabbing; }
-  #shop { width: 290px; display: flex; flex-direction: column; gap: 10px; }
-  #shop h2 { font-size: 1.1rem; opacity: .8; }
-  .up { background: #ffffff10; border: 1px solid #ffffff25; border-radius: 12px; padding: 10px 12px;
-        cursor: pointer; transition: .15s; text-align: left; color: #fff; font: inherit; width: 100%; margin-bottom: 10px; }
-  .up:hover:not(:disabled) { background: #ffffff22; transform: translateY(-2px); }
-  .up:disabled { opacity: .4; cursor: not-allowed; }
-  .up .t { font-weight: 700; display: flex; justify-content: space-between; }
-  .up .d { font-size: .8rem; opacity: .7; margin-top: 3px; }
-  #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) scale(0);
-           background: linear-gradient(90deg,#f472b6,#a78bfa); padding: 12px 24px; border-radius: 30px;
-           font-weight: 800; font-size: 1.2rem; transition: transform .25s; z-index: 10; }
-  #toast.show { transform: translateX(-50%) scale(1); }
-  #reset { background: none; border: none; color: #fff6; cursor: pointer; margin: 10px; font-size: .8rem; }
-
-  /* ---- polish pass ---- */
-  :root { --ink: #f5f3ff; --muted: #c4b5fd; --line: #ffffff1f; --panel: #ffffff0d; --go: #4ade80; --gold: #fde047; }
-  body { color: var(--ink); padding-bottom: 24px; }
-  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 900; letter-spacing: .12em; margin-top: 22px; }
-  .stat { background: var(--panel); border-color: var(--line); backdrop-filter: blur(6px); min-width: 88px; }
-  .stat b { font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.01em; }
-  .stat span { color: var(--muted); opacity: 1; letter-spacing: .08em; font-size: .68rem; }
-  .stat.hot b { color: var(--go); }
-  .stat.pop b { animation: pop .25s ease-out; }
-  @keyframes pop { 50% { transform: scale(1.15); } }
-  #main { gap: 28px; }
-  #shop { gap: 0; }
-  #shop h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); opacity: 1; margin-bottom: 10px; }
-  .up { background: var(--panel); border-color: var(--line); transition: transform .15s, background .15s, border-color .15s, opacity .2s; }
-  .up:not(:disabled) { border-color: #4ade8066; box-shadow: inset 3px 0 0 var(--go); }
-  .up:not(:disabled) .c { color: var(--gold); }
-  .up:active:not(:disabled) { transform: translateY(0) scale(.98); }
-  .up:disabled { opacity: .45; }
-  .up .t small { color: var(--muted); font-weight: 600; margin-left: 4px; }
-  .up .c { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  #reset:hover { color: #fffa; }
-  @media (max-width: 760px) { #shop { width: min(460px, 100%); } }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-  }
+:root{color-scheme:dark;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h140v140H0z' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");--brush:repeating-linear-gradient(0deg,#fff0 0 1px,#fff1 1px 2px,#0001 2px 3px);--raised:inset 0 1px 0 rgba(255,255,255,.45),inset 1px 0 0 #fff2,0 2px 2px #000b,0 12px 24px #0006;--well:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.15)}
+*{box-sizing:border-box}body{margin:0;padding:clamp(10px,4vw,44px);min-height:100vh;background:var(--grain),radial-gradient(ellipse at 26% 0%,#3a4142,#151a1d 72%);color:#e5e1d5;font-family:system-ui,sans-serif}.chassis{max-width:900px;margin:auto;padding:clamp(12px,3vw,26px);border:1px solid #101215;border-radius:24px;background:var(--grain),linear-gradient(155deg,#45494a,#262b2e 36%,#1b2023);box-shadow:var(--raised)}
+header{position:relative;text-align:center;padding:12px 33px 19px;border-radius:12px;border:1px solid #4e4c44;background:var(--brush),linear-gradient(155deg,#e2dac3,#a69e8b 70%,#857f72);box-shadow:var(--raised);color:#252821;text-shadow:0 1px 0 #fff5}header:before,header:after{content:'';position:absolute;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:linear-gradient(140deg,transparent 43%,#252825 46% 55%,transparent 58%),conic-gradient(#dcd9cd,#53544e,#b5b3a9,#50534e,#dcd9cd);box-shadow:var(--raised)}header:before{left:12px}header:after{right:12px}h1{margin:2px 0 0;font-size:clamp(1.55rem,6vw,3.2rem);font-weight:950;line-height:1;letter-spacing:.035em}.plate{font:700 .65rem ui-monospace,monospace;letter-spacing:.2em}
+#hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px;margin:18px 0}.stat{text-align:center;min-width:0;padding:9px 3px;border-radius:7px;background:var(--grain),repeating-linear-gradient(0deg,#0000 0 3px,#0004 3px 4px),linear-gradient(#101814,#24372c);box-shadow:var(--well);border:1px solid #121614}.stat b{display:block;color:#bfffc9;text-shadow:0 0 9px #74ffa780;font:750 clamp(.85rem,3vw,1.4rem) ui-monospace,monospace;overflow-wrap:anywhere}.stat.hot b{color:#ecff9c;text-shadow:0 0 12px #c7ff4d}.stat span{display:block;color:#b2c8b6;font:700 .61rem ui-monospace,monospace;text-transform:uppercase;margin-top:5px}
+#main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}#stage{position:relative;isolation:isolate;border-radius:18px;border:1px solid #101312;background:var(--grain),radial-gradient(circle at 50% 36%,#34433e,#202926 49%,#131a19 84%);box-shadow:var(--well),inset 3px 0 6px #0005}#stage:before{content:'';position:absolute;pointer-events:none;z-index:-1;top:46.15%;left:50%;width:82%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(circle,#fff0 0 8px,#ffffff09 9px 10px),conic-gradient(from 305deg,#3b4944,#293530,#1b2522,#323f39,#3b4944);box-shadow:var(--well);border:1px solid #111714}canvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab;transition:transform .08s}canvas:active{transform:translateY(1px);cursor:grabbing}#stage:active{box-shadow:inset 0 4px 12px #000c}
+#shop{padding:12px;border-radius:14px;background:var(--grain),linear-gradient(#1a201f,#282f2d);box-shadow:var(--well)}#shop h2{margin:1px 0 12px;color:#d4d1bf;font:700 .8rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;text-shadow:0 1px #000}#ups{display:grid;gap:9px}button{font:inherit}button.up,button.stat,#reset{border:1px solid #38382f;border-radius:8px;background:var(--brush),linear-gradient(145deg,#e4ddc7,#b3aa96 56%,#968c79);color:#22251f;text-shadow:0 1px 0 rgba(255,255,255,.3);box-shadow:var(--raised);cursor:pointer;transition:transform .08s,filter .15s,box-shadow .08s}button.stat{min-width:44px;padding:0 7px;font:800 .67rem ui-monospace,monospace}button.up{width:100%;text-align:left;padding:10px}.up .t{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 7px;align-items:baseline;font-weight:800;font-size:.87rem}.up .d{font-size:.72rem;margin-top:4px}.up .c,.up small{font-family:ui-monospace,monospace}.up .c{white-space:nowrap}.up:disabled{cursor:not-allowed;filter:saturate(.45) brightness(.78)}.up:not(:disabled) .c{color:#174324}button:not(:disabled):hover{filter:brightness(1.1)}button.up:not(:disabled):active,button.stat:active,#reset:active{transform:translateY(1px);box-shadow:inset 0 3px 7px #0009,inset 1px 0 4px #0005}button:focus-visible{outline:2px solid #bfffc9;outline-offset:3px}footer{text-align:right;margin-top:14px}#reset{padding:6px 10px;font-size:.73rem;font-weight:750}
+#toast{position:fixed;z-index:10;top:12px;left:50%;max-width:90vw;width:max-content;pointer-events:none;padding:9px 16px;border-radius:8px;border:1px solid #465848;background:var(--grain),linear-gradient(#16241d,#304334);box-shadow:var(--well),0 8px 18px #0008;color:#cefbd0;text-shadow:0 0 10px #7dfa9a;font:750 .88rem ui-monospace,monospace;opacity:0;transform:translate(-50%,-6px);transition:opacity .15s,transform .15s}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){#main{grid-template-columns:minmax(0,1fr)}#hud{grid-template-columns:repeat(3,minmax(0,1fr))}button.stat{min-height:44px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<h1>SPIN FRENZY</h1>
+<main class="chassis"><header><div class="plate">BENCH SERIES / SF-01</div><h1>SPIN FRENZY</h1></header>
 <div id="hud">
   <div class="stat"><b id="coins">0</b><span>Coins</span></div>
   <div class="stat"><b id="rpm">0</b><span>RPM</span></div>
@@ -75,9 +26,9 @@
 </div>
 <div id="main">
   <div id="stage"><canvas id="c" width="460" height="520"></canvas></div>
-  <div id="shop"><h2>⚙️ Upgrades</h2><div id="ups"></div></div>
+  <div id="shop"><h2>Upgrades</h2><div id="ups"></div></div>
 </div>
-<button id="reset">reset progress</button>
+<footer><button id="reset">Reset progress</button></footer></main>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -166,7 +117,9 @@ function toast(msg) {
 let AC = null, hum = null, muted = localStorage.getItem('spinMuted') === '1';
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
-  AC = new (window.AudioContext || window.webkitAudioContext)();
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  AC = new Audio();
   const master = AC.createGain(); master.gain.value = muted ? 0 : 1; master.connect(AC.destination);
   const osc = AC.createOscillator(); osc.type = 'sawtooth';
   const osc2 = AC.createOscillator(); osc2.type = 'triangle';
@@ -199,12 +152,12 @@ const sfx = {
   buy:   () => { tone(880, 0.08, 'square', 0.06); tone(1320, 0.12, 'square', 0.06, 0.07); },
 };
 const muteBtn = document.createElement('button');
-muteBtn.className = 'stat'; muteBtn.style.cssText = 'color:#fff;font:inherit;cursor:pointer;font-size:1.3rem';
-const setMuteLabel = () => { muteBtn.textContent = muted ? '🔇' : '🔊'; muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound'); };
+muteBtn.className = 'stat';
+const setMuteLabel = () => { muteBtn.textContent = muted ? 'MUTED' : 'SOUND'; muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound'); };
 setMuteLabel();
 muteBtn.onclick = () => {
   muted = !muted; localStorage.setItem('spinMuted', muted ? '1' : '0'); setMuteLabel();
-  initAudio(); hum.master.gain.setTargetAtTime(muted ? 0 : 1, AC.currentTime, 0.02);
+  initAudio(); if (hum) hum.master.gain.setTargetAtTime(muted ? 0 : 1, AC.currentTime, 0.02);
 };
 document.getElementById('hud').appendChild(muteBtn);
 
@@ -305,6 +258,7 @@ function update(dt) {
 function drawSpinner() {
   const [c1, c2] = SKINS[S.ups.skin];
   const r = rpm();
+  ctx.save();
   // afterimages: faint trailing copies of the arms at high RPM
   if (r > 400) {
     const strength = Math.min(1, (r - 400) / 600);
@@ -313,28 +267,44 @@ function drawSpinner() {
       drawArms(angle - step * k, c1, c2, (0.22 - k * 0.05) * strength);
     }
   }
-  ctx.save(); ctx.translate(CX, CY); ctx.rotate(angle);
-  if (r > 200) { ctx.shadowColor = c1; ctx.shadowBlur = Math.min(40, r / 20); }
+  // Build the rotating silhouette in stage coordinates so the light stays fixed.
+  const body = new Path2D();
   for (let i = 0; i < 3; i++) {
-    ctx.save(); ctx.rotate(i * Math.PI * 2 / 3);
-    const g = ctx.createLinearGradient(0, 0, 0, -R);
-    g.addColorStop(0, c2); g.addColorStop(1, c1);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(-34, -10); ctx.quadraticCurveTo(-48, -R*0.6, -42, -R+42);
-    ctx.arc(0, -R+42, 42, Math.PI, 0);
-    ctx.quadraticCurveTo(48, -R*0.6, 34, -10); ctx.closePath(); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#0b0a1f'; ctx.beginPath(); ctx.arc(0, -R+42, 26, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#d1d5db'; ctx.beginPath(); ctx.arc(0, -R+42, 20, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(0, -R+42, 10, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
+    const arm = new Path2D(); arm.moveTo(-34,-10); arm.quadraticCurveTo(-48,-90,-42,-108);
+    arm.arc(0,-108,42,Math.PI,0); arm.quadraticCurveTo(48,-90,34,-10); arm.closePath();
+    const theta = angle + i * Math.PI * 2 / 3;
+    body.addPath(arm, new DOMMatrix().translate(CX,CY).rotate(theta*180/Math.PI));
   }
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI*2); ctx.fill();
-  ctx.restore();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(CX, CY, 18, 0, Math.PI*2); ctx.fill();
+  body.moveTo(CX+49,CY); body.arc(CX,CY,49,0,Math.PI*2);
+  const shell = gradient(CX-75,CY-135,CX+75,CY+145,[[0,'#fff0d6'],[.18,c1],[.52,c2],[1,'#171c20']]);
+  ctx.shadowColor='#000b'; ctx.shadowOffsetY=4; ctx.shadowBlur=4; ctx.fillStyle=shell; ctx.fill(body);
+  ctx.shadowBlur=20; ctx.shadowOffsetY=10; ctx.shadowColor='#0007'; ctx.fill(body);
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.save(); ctx.clip(body); ctx.translate(0,1); ctx.strokeStyle='#ffffff73'; ctx.lineWidth=2; ctx.stroke(body); ctx.restore();
+  ctx.save(); ctx.clip(body); ctx.fillStyle=brush; ctx.fillRect(0,0,W,cv.height); ctx.restore();
+  for (let i = 0; i < 3; i++) {
+    const theta=angle+i*Math.PI*2/3, x=CX+108*Math.sin(theta), y=CY-108*Math.cos(theta);
+    bearing(x,y,28,false);
+  }
+  bearing(CX,CY,37,true); ctx.restore();
+}
+
+function gradient(x,y,u,v,stops) {
+  const g=ctx.createLinearGradient(x,y,u,v); for(const [p,c] of stops)g.addColorStop(p,c); return g;
+}
+const brushTile=document.createElement('canvas'); brushTile.width=83; brushTile.height=61;
+const bc=brushTile.getContext('2d');
+for(let i=0;i<61;i++){bc.fillStyle=i%3?'#fff1':'#0002';bc.fillRect((i*17)%37,i,83,1);}
+const brush=ctx.createPattern(brushTile,'repeat');
+function disc(x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function bearing(x,y,r,hub){
+  disc(x,y+1,r+1,gradient(x,y-r,x,y+r,[[0,'#181b19'],[.7,'#303632'],[1,'#eee4ca']]));
+  const steel=ctx.createConicGradient(-2.2,x,y);
+  [[0,'#f0e8d0'],[.12,'#a7ada7'],[.3,'#535d5b'],[.48,'#c4c7ba'],[.63,'#727c79'],[.82,'#a1aaa4'],[1,'#f0e8d0']].forEach(([p,c])=>steel.addColorStop(p,c));
+  disc(x,y,r-3,steel);
+  ctx.save();ctx.clip();ctx.fillStyle=brush;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore();
+  disc(x,y,r*(hub?.66:.57),gradient(x-4,y-r,x+4,y+r,[[0,'#0d1210'],[.7,'#3a4540'],[1,'#c2c3ae']]));
+  if(hub){disc(x,y-1,r*.49,steel);ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.shadowColor='#fff5';ctx.shadowOffsetY=1;ctx.shadowBlur=1;ctx.fillStyle='#232b26';ctx.fillText('SF',x,y+3);ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
 }
 
 function drawArms(a, c1, c2, alpha) {
@@ -352,30 +322,36 @@ function drawArms(a, c1, c2, alpha) {
   ctx.restore();
 }
 
+function track(x,y,w,h){
+  const path=new Path2D();path.roundRect(x,y,w,h,h/2);
+  ctx.save();ctx.translate(0,1);ctx.fillStyle='#ffffff26';ctx.fill(path);ctx.restore();
+  ctx.fillStyle=gradient(x,y,x,y+h,[[0,'#070c0a'],[.32,'#14201a'],[1,'#39483e']]);ctx.fill(path);
+  return path;
+}
 function drawGauge() {
-  const x = 30, y = 470, w = W - 60, h = 22, m = maxRPM();
-  ctx.fillStyle = '#ffffff15'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 11); ctx.fill();
-  const zw = zoneWidth(), zx = x + Math.max(0, (zoneCenter - zw/2) / m) * w;
-  ctx.fillStyle = combo > 1 ? '#4ade80aa' : '#4ade8055';
-  ctx.beginPath(); ctx.roundRect(zx, y, (zw / m) * w, h, 11); ctx.fill();
-  const nx = x + Math.min(1, rpm() / m) * w;
-  ctx.fillStyle = '#fff'; ctx.fillRect(nx - 2, y - 6, 4, h + 12);
-  ctx.font = '12px system-ui'; ctx.fillStyle = '#fff9'; ctx.textAlign = 'center';
-  ctx.fillText('Keep the needle in the green zone', W/2, y + 42);
-  const need = 10 + S.level * 5;
-  ctx.fillStyle = '#ffffff15'; ctx.fillRect(x, 20, w, 6);
-  ctx.fillStyle = '#f472b6'; ctx.fillRect(x, 20, w * (S.xp / need), 6);
-  ctx.fillStyle = '#fff9'; ctx.fillText('Level progress', W/2, 42);
+  const x=30,y=470,w=W-60,h=22,m=maxRPM(), zw=zoneWidth();
+  const rail=track(x,y,w,h);
+  ctx.save();ctx.clip(rail);
+  const zx=x+Math.max(0,(zoneCenter-zw/2)/m)*w;
+  ctx.fillStyle=gradient(x,y,x,y+h,[[0,'#3a7350'],[.55,'#a7eea2'],[1,'#4c9867']]);ctx.fillRect(zx,y,zw/m*w,h);
+  ctx.strokeStyle='#0006';ctx.beginPath();for(let i=1;i<20;i++){const q=x+i*w/20;ctx.moveTo(q,y+h);ctx.lineTo(q,y+h-5);}ctx.stroke();
+  ctx.restore();
+  const nx=x+Math.min(1,rpm()/m)*w;
+  ctx.shadowColor='#000b';ctx.shadowOffsetY=2;ctx.shadowBlur=3;
+  ctx.fillStyle=gradient(nx-3,y,nx+3,y+h,[[0,'#f8e9bd'],[.5,'#b9ad92'],[1,'#6f685b']]);ctx.beginPath();ctx.roundRect(nx-3,y-4,6,h+8,2);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  const progress=track(x,20,w,7);ctx.save();ctx.clip(progress);ctx.fillStyle=gradient(x,20,x,27,[[0,'#e9c77d'],[1,'#926237']]);ctx.fillRect(x,20,w*(S.xp/(10+S.level*5)),7);ctx.restore();
+  ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillStyle='#d2e9d4';ctx.shadowColor='#83d5a370';ctx.shadowBlur=5;
+  ctx.fillText('Keep the needle in the green zone',W/2,y+42);ctx.fillText('Level progress',W/2,44);ctx.shadowBlur=0;
 }
 
 function drawStar(s) {
   ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
   ctx.globalAlpha = Math.min(1, s.life);
-  ctx.shadowColor = '#fde047'; ctx.shadowBlur = 20; ctx.fillStyle = '#fde047';
+  ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12; ctx.fillStyle = gradient(-14,-20,14,20,[[0,'#fff7bd'],[.48,'#f2c663'],[1,'#9b632c']]);
   ctx.beginPath();
   for (let i = 0; i < 10; i++) { const rr = i % 2 ? 9 : 22, a = i * Math.PI / 5;
     ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.closePath(); ctx.fill(); ctx.shadowBlur=0; ctx.strokeStyle='#ffefac';ctx.lineWidth=1;ctx.stroke();ctx.restore();
 }
 
 function draw() {
