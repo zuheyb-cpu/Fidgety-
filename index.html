@@ -94,13 +94,14 @@ const pos = e => { const r = cv.getBoundingClientRect(); const p = e.touches ? e
 
 cv.addEventListener('pointerdown', e => {
   const p = pos(e);
+  initAudio();
   for (let i = stars.length - 1; i >= 0; i--) {
     const s = stars[i];
     if (Math.hypot(p.x - s.x, p.y - s.y) < 26) {
       const bonus = Math.floor((20 + S.level * 15) * coinMult() * combo);
       S.coins += bonus; burst(s.x, s.y, '#fde047', 30);
       floaters.push({ x: s.x, y: s.y, txt: '+' + bonus + ' ⭐', life: 1.2 });
-      stars.splice(i, 1); shake = 8; return;
+      stars.splice(i, 1); shake = 8; sfx.star(); return;
     }
   }
   dragging = true; lastA = Math.atan2(p.y - CY, p.x - CX); lastT = performance.now();
@@ -134,17 +135,85 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
-function renderShop() {
+// ---------- AUDIO (Web Audio, no files) ----------
+let AC = null, hum = null, muted = localStorage.getItem('spinMuted') === '1';
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  const master = AC.createGain(); master.gain.value = muted ? 0 : 1; master.connect(AC.destination);
+  const osc = AC.createOscillator(); osc.type = 'sawtooth';
+  const osc2 = AC.createOscillator(); osc2.type = 'triangle';
+  const filt = AC.createBiquadFilter(); filt.type = 'lowpass'; filt.Q.value = 4;
+  const g = AC.createGain(); g.gain.value = 0;
+  osc.connect(filt); osc2.connect(filt); filt.connect(g); g.connect(master);
+  osc.start(); osc2.start();
+  hum = { osc, osc2, filt, g, master };
+}
+function updateHum() {
+  if (!hum) return;
+  const r = rpm(), t = AC.currentTime, f = 40 + r * 0.35;
+  hum.osc.frequency.setTargetAtTime(f, t, 0.05);
+  hum.osc2.frequency.setTargetAtTime(f * 2.01, t, 0.05);
+  hum.filt.frequency.setTargetAtTime(200 + r * 2, t, 0.05);
+  hum.g.gain.setTargetAtTime(r < 5 ? 0 : Math.min(0.06, 0.01 + r / 15000), t, 0.08);
+}
+function tone(freq, dur = 0.15, type = 'sine', vol = 0.15, delay = 0) {
+  if (!hum) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(hum.master); o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  click: () => tone(1800 + Math.random() * 400, 0.03, 'square', 0.03),
+  star:  () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.25, 'sine', 0.12, i * 0.06)),
+  combo: () => tone(660 + combo * 60, 0.12, 'triangle', 0.1),
+  level: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'triangle', 0.12, i * 0.09)),
+  buy:   () => { tone(880, 0.08, 'square', 0.06); tone(1320, 0.12, 'square', 0.06, 0.07); },
+};
+const muteBtn = document.createElement('button');
+muteBtn.className = 'stat'; muteBtn.style.cssText = 'color:#fff;font:inherit;cursor:pointer;font-size:1.3rem';
+const setMuteLabel = () => muteBtn.textContent = muted ? '🔇' : '🔊';
+setMuteLabel();
+muteBtn.onclick = () => {
+  muted = !muted; localStorage.setItem('spinMuted', muted ? '1' : '0'); setMuteLabel();
+  initAudio(); hum.master.gain.setTargetAtTime(muted ? 0 : 1, AC.currentTime, 0.02);
+};
+document.getElementById('hud').appendChild(muteBtn);
+
+// ---------- SHOP (built once, updated cheaply) ----------
+const shopBtns = {};
+function buildShop() {
   const box = document.getElementById('ups'); box.innerHTML = '';
   for (const k in UPS) {
-    const u = UPS[k], lvl = S.ups[k], maxed = lvl >= u.max;
+    const u = UPS[k];
     const b = document.createElement('button'); b.className = 'up';
-    b.disabled = maxed || S.coins < cost(k);
-    b.innerHTML = `<div class="t"><span>${u.name} <small>Lv${lvl}</small></span><span>${maxed ? 'MAX' : '🪙 ' + cost(k)}</span></div><div class="d">${u.desc}</div>`;
-    b.onclick = () => { if (S.coins >= cost(k) && !maxed) { S.coins -= cost(k); S.ups[k]++; save(); renderShop(); toast(u.name + ' upgraded!'); } };
-    box.appendChild(b);
+    b.innerHTML = `<div class="t"><span>${u.name} <small class="lv"></small></span><span class="c"></span></div><div class="d">${u.desc}</div>`;
+    b.onclick = () => {
+      if (S.ups[k] < u.max && S.coins >= cost(k)) {
+        S.coins -= cost(k); S.ups[k]++; save();
+        initAudio(); sfx.buy(); toast(u.name + ' upgraded!');
+        refreshShop(k);
+      }
+    };
+    shopBtns[k] = { b, lv: b.querySelector('.lv'), c: b.querySelector('.c') };
+    box.appendChild(b); refreshShop(k);
   }
 }
+// rewrite text only for the item that changed
+function refreshShop(k) {
+  const s = shopBtns[k], maxed = S.ups[k] >= UPS[k].max;
+  s.lv.textContent = 'Lv' + S.ups[k];
+  s.c.textContent = maxed ? 'MAX' : '🪙 ' + cost(k);
+}
+// per-tick: just toggle disabled, no DOM rebuild
+function tickShop() {
+  for (const k in shopBtns) {
+    const d = S.ups[k] >= UPS[k].max || S.coins < cost(k);
+    if (shopBtns[k].b.disabled !== d) shopBtns[k].b.disabled = d;
+  }
+}
+const renderShop = () => { for (const k in shopBtns) refreshShop(k); tickShop(); };
 
 function update(dt) {
   vel *= Math.pow(friction() * 0.6 + 0.4 * (1 - S.ups.bearing*0.02), dt * 0.9);
@@ -156,6 +225,7 @@ function update(dt) {
     rotAccum -= Math.PI * 2;
     const gain = Math.max(1, Math.round(coinMult() * combo));
     S.coins += gain;
+    if (rpm() < 300) sfx.click();
     if (Math.random() < 0.15) floaters.push({ x: CX + (Math.random()-0.5)*120, y: CY - 60, txt: '+' + gain, life: 0.8 });
   }
 
@@ -176,7 +246,7 @@ function update(dt) {
   if (inZone && r > 10) {
     zoneTime += dt; S.xp += dt;
     const newCombo = Math.min(10, 1 + Math.floor(zoneTime / 2));
-    if (newCombo > combo) { combo = newCombo; toast('COMBO ×' + combo + '!'); burst(CX, CY, '#4ade80', 20); }
+    if (newCombo > combo) { combo = newCombo; toast('COMBO ×' + combo + '!'); sfx.combo(); burst(CX, CY, '#4ade80', 20); }
   } else {
     if (combo > 1 && r > 10) floaters.push({ x: CX, y: CY + 190, txt: 'combo lost', life: 1 });
     zoneTime = 0; combo = 1;
@@ -186,7 +256,7 @@ function update(dt) {
   if (S.xp >= need) {
     S.xp = 0; S.level++; shake = 15;
     const reward = 50 * S.level; S.coins += reward;
-    toast(`🎉 LEVEL ${S.level}! +${reward} coins`); burst(CX, CY, '#f472b6', 60);
+    toast(`🎉 LEVEL ${S.level}! +${reward} coins`); burst(CX, CY, '#f472b6', 60); sfx.level();
   }
 
   if (r > S.best) S.best = Math.floor(r);
@@ -208,6 +278,14 @@ function update(dt) {
 function drawSpinner() {
   const [c1, c2] = SKINS[S.ups.skin];
   const r = rpm();
+  // afterimages: faint trailing copies of the arms at high RPM
+  if (r > 400) {
+    const strength = Math.min(1, (r - 400) / 600);
+    const step = Math.min(0.35, Math.abs(vel) * 0.006) * Math.sign(vel);
+    for (let k = 3; k >= 1; k--) {
+      drawArms(angle - step * k, c1, c2, (0.22 - k * 0.05) * strength);
+    }
+  }
   ctx.save(); ctx.translate(CX, CY); ctx.rotate(angle);
   if (r > 200) { ctx.shadowColor = c1; ctx.shadowBlur = Math.min(40, r / 20); }
   for (let i = 0; i < 3; i++) {
@@ -230,6 +308,21 @@ function drawSpinner() {
   ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI*2); ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(CX, CY, 18, 0, Math.PI*2); ctx.fill();
+}
+
+function drawArms(a, c1, c2, alpha) {
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(a); ctx.globalAlpha = alpha;
+  for (let i = 0; i < 3; i++) {
+    ctx.save(); ctx.rotate(i * Math.PI * 2 / 3);
+    const g = ctx.createLinearGradient(0, 0, 0, -R);
+    g.addColorStop(0, c2); g.addColorStop(1, c1); ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-34, -10); ctx.quadraticCurveTo(-48, -R*0.6, -42, -R+42);
+    ctx.arc(0, -R+42, 42, Math.PI, 0);
+    ctx.quadraticCurveTo(48, -R*0.6, 34, -10); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawGauge() {
@@ -284,14 +377,15 @@ function loop(t) {
   document.getElementById('combo').textContent = '×' + combo;
   document.getElementById('level').textContent = S.level;
   document.getElementById('best').textContent = S.best;
-  if ((shopTick += dt) > 0.3) { shopTick = 0; renderShop(); }
+  updateHum();
+  if ((shopTick += dt) > 0.15) { shopTick = 0; tickShop(); }
   if ((saveTick += dt) > 3) { saveTick = 0; save(); }
   requestAnimationFrame(loop);
 }
 document.getElementById('reset').onclick = () => {
   if (confirm('Reset all progress?')) { S = structuredClone(defaults); save(); renderShop(); }
 };
-renderShop(); requestAnimationFrame(loop);
+buildShop(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
